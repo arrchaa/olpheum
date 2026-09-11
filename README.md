@@ -17,15 +17,15 @@ npm run dev
 
 ## Scripts
 
-| Command | What it does |
-| --- | --- |
-| `npm run dev` | Start the local dev server with hot reload |
-| `npm run build` | Build the production site into `docs/` |
-| `npm run preview` | Serve the built site locally to check it |
-| `npm run lint` | Check code with ESLint |
-| `npm run format` | Reformat all files with Prettier |
-| `npm run format:check` | Check formatting without changing files |
-| `npm run typecheck` | Check TypeScript types |
+| Command                | What it does                               |
+| ---------------------- | ------------------------------------------ |
+| `npm run dev`          | Start the local dev server with hot reload |
+| `npm run build`        | Build the production site into `docs/`     |
+| `npm run preview`      | Serve the built site locally to check it   |
+| `npm run lint`         | Check code with ESLint                     |
+| `npm run format`       | Reformat all files with Prettier           |
+| `npm run format:check` | Check formatting without changing files    |
+| `npm run typecheck`    | Check TypeScript types                     |
 
 ## How publishing works
 
