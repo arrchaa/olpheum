@@ -18,3 +18,10 @@ yarn-error.log*
 *.njsproj
 *.sln
 *.sw?
+
+# Local Claude settings / Python cache
+.claude/settings.local.json
+__pycache__/
+data/*
+!data/explorer.json
+PRD.md
