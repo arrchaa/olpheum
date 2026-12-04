@@ -24,18 +24,18 @@ All data operations use a single unified script:
 python3 .claude/skills/material-lookup-vocs/vocs.py <command> [args]
 ```
 
-| Command | What it does |
-|---------|-------------|
-| `lookup material <query>` | Exits 0 + JSON if found, 1 if not |
-| `lookup molecule <query>` | Exits 0 + JSON if found, 1 if not. Matches name, alias, or CAS |
-| `lookup molecules <n1> [n2 ...]` | Always exits 0; prints `{"found": {...}, "missing": [...]}` |
-| `insert molecule '<json>'` | Single insert; exits 1 if id already exists |
-| `insert material '<json>'` | Single insert; exits 1 if id already exists |
-| `insert molecules '<json-array>'` | Batch insert; skips existing ids; prints summary |
-| `pubchem '<json-array>'` | Batch-fetch PubChem data; outputs molecule entry array |
+| Command                                                           | What it does                                                                                                                                  |
+| ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lookup material <query>`                                         | Exits 0 + JSON if found, 1 if not                                                                                                             |
+| `lookup molecule <query>`                                         | Exits 0 + JSON if found, 1 if not. Matches name, alias, or CAS                                                                                |
+| `lookup molecules <n1> [n2 ...]`                                  | Always exits 0; prints `{"found": {...}, "missing": [...]}`                                                                                   |
+| `insert molecule '<json>'`                                        | Single insert; exits 1 if id already exists                                                                                                   |
+| `insert material '<json>'`                                        | Single insert; exits 1 if id already exists                                                                                                   |
+| `insert molecules '<json-array>'`                                 | Batch insert; skips existing ids; prints summary                                                                                              |
+| `pubchem '<json-array>'`                                          | Batch-fetch PubChem data; outputs molecule entry array                                                                                        |
 | `fetch-annotations <heading> [--max-pages N] [--dump-first-page]` | One-time bulk harvest of a PubChem annotation heading (e.g. `Boiling Point`) into a local cache that `pubchem` reads before making live calls |
-| `goodscents <name>` | Scrape Good Scents for odor descriptors + constituent molecules |
-| `ifra <name>` | Look up in local bundled IFRA data; exits 0 + JSON or 1 if not found |
+| `goodscents <name>`                                               | Scrape Good Scents for odor descriptors + constituent molecules                                                                               |
+| `ifra <name>`                                                     | Look up in local bundled IFRA data; exits 0 + JSON or 1 if not found                                                                          |
 
 ---
 
@@ -119,10 +119,11 @@ If that yields thin results, also try:
 ```
 
 Prefer sources in this order:
+
 1. **PubChem** — pubchem.ncbi.nlm.nih.gov (authoritative chemical properties)
 2. **The Good Scents Company** — thegoodscentscompany.com (odor descriptors per molecule)
 3. **OlfactionBase** — olfactionbase.com (odor classification, ~4,000 odorant molecules)
-4. **Peer-reviewed journals** — *Journal of Agricultural and Food Chemistry*, *Flavour and Fragrance Journal*, *Perfumer & Flavorist*
+4. **Peer-reviewed journals** — _Journal of Agricultural and Food Chemistry_, _Flavour and Fragrance Journal_, _Perfumer & Flavorist_
 5. **Leffingwell ESO 2000** — if cited by other sources (essential oils GC/MS data)
 
 Identify **all aroma-significant molecules** — aim for full coverage to enable the Ingredient Network's shared-molecule edges. Include dominant and secondary constituents; only exclude molecules with no odor significance.
@@ -165,6 +166,7 @@ The script fetches: PubChem CID, canonical SMILES, molecular formula, XLogP3, an
 **If the script exits 1 with a "temporary IP block" message:** stop — do not re-run in a loop or retry aggressively, that's what causes the block in the first place. Report the block to the user and wait; there's no client-side fix for an active block. Any molecules already fetched are still printed before the error, so nothing already-cached is lost.
 
 **Review the output before inserting.** Check:
+
 - `logp` is XLogP3 (fat affinity proxy), not a different scale
 - `boiling_point_c` is the atmospheric BP, not a reduced-pressure value
 - `odor_description` looks right — the script passes through whatever was given, so correct any misattributions from Step 4
@@ -260,8 +262,8 @@ Entry schema:
   "constituents": [
     {
       "molecule_id": "<string>",
-      "percentage_low": 0.20,
-      "percentage_high": 0.40,
+      "percentage_low": 0.2,
+      "percentage_high": 0.4,
       "notes": "<null or specific caveat, e.g. 'restricted in Cat 5b'>"
     }
   ],
@@ -284,39 +286,39 @@ Confirm to the user: **"Saved [Material] to materials.json; added [N] new molecu
 
 ## IFRA Category Reference
 
-| Key | Typical product type |
-|-----|---------------------|
-| `cat_1` | Lip products |
-| `cat_2` | Deodorant / antiperspirant (non-spray) |
-| `cat_3` | Eye products |
-| `cat_4` | Rinse-off face, body, genital |
-| `cat_5a` | Body lotion, hand cream (leave-on) |
-| `cat_5b` | **Fine fragrance** |
-| `cat_5c` | Facial moisturizer (leave-on) |
-| `cat_5d` | Hand sanitizer / hydroalcoholic |
-| `cat_6` | Mouthwash / gargle |
-| `cat_7a` | Rinse-off hair products |
-| `cat_7b` | Leave-on hair products |
-| `cat_8` | Bleach / color treatment |
-| `cat_9` | Rinse-off hand dishwashing |
-| `cat_10a` | Household care (rinse-off) |
-| `cat_10b` | Household care (leave-on) |
-| `cat_11a` | Air care (sprays) |
-| `cat_11b` | Air care (non-spray) |
-| `cat_12` | Professional use products |
+| Key       | Typical product type                   |
+| --------- | -------------------------------------- |
+| `cat_1`   | Lip products                           |
+| `cat_2`   | Deodorant / antiperspirant (non-spray) |
+| `cat_3`   | Eye products                           |
+| `cat_4`   | Rinse-off face, body, genital          |
+| `cat_5a`  | Body lotion, hand cream (leave-on)     |
+| `cat_5b`  | **Fine fragrance**                     |
+| `cat_5c`  | Facial moisturizer (leave-on)          |
+| `cat_5d`  | Hand sanitizer / hydroalcoholic        |
+| `cat_6`   | Mouthwash / gargle                     |
+| `cat_7a`  | Rinse-off hair products                |
+| `cat_7b`  | Leave-on hair products                 |
+| `cat_8`   | Bleach / color treatment               |
+| `cat_9`   | Rinse-off hand dishwashing             |
+| `cat_10a` | Household care (rinse-off)             |
+| `cat_10b` | Household care (leave-on)              |
+| `cat_11a` | Air care (sprays)                      |
+| `cat_11b` | Air care (non-spray)                   |
+| `cat_12`  | Professional use products              |
 
 ---
 
 ## Common Mistakes
 
-| Mistake | Fix |
-|---------|-----|
-| Stopping at dominant molecules only | Include all aroma-significant constituents — the Ingredient Network needs full overlap coverage to draw shared-molecule edges |
-| Forgetting constituent IFRA triggers | A material can be "restricted" solely because one constituent molecule exceeds a threshold — always run Step 6 |
-| Writing `percentage_low`/`percentage_high` as whole numbers | These are decimal fractions: `25%` → `0.25`, not `25` |
-| Skipping logP | logP is the primary indicator of how a molecule will behave in a fragrance base (alcohol vs. oil carrier) — always record it |
-| Writing gcms_summary as a bullet list | It should be a readable narrative — the app displays it as prose in the Material Library |
-| Leaving `ifra_limits` null on a restricted material | Populate all known category limits; use `null` per-category only if genuinely unspecified in the standard |
-| Running one PubChem call per molecule | Pass the full missing array in one batch call |
-| Putting a GC/MS source URL on the molecule entry | Molecule sources = chemical property pages (PubChem, Good Scents). GC/MS study citations go on the material |
+| Mistake                                                                 | Fix                                                                                                                                |
+| ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Stopping at dominant molecules only                                     | Include all aroma-significant constituents — the Ingredient Network needs full overlap coverage to draw shared-molecule edges      |
+| Forgetting constituent IFRA triggers                                    | A material can be "restricted" solely because one constituent molecule exceeds a threshold — always run Step 6                     |
+| Writing `percentage_low`/`percentage_high` as whole numbers             | These are decimal fractions: `25%` → `0.25`, not `25`                                                                              |
+| Skipping logP                                                           | logP is the primary indicator of how a molecule will behave in a fragrance base (alcohol vs. oil carrier) — always record it       |
+| Writing gcms_summary as a bullet list                                   | It should be a readable narrative — the app displays it as prose in the Material Library                                           |
+| Leaving `ifra_limits` null on a restricted material                     | Populate all known category limits; use `null` per-category only if genuinely unspecified in the standard                          |
+| Running one PubChem call per molecule                                   | Pass the full missing array in one batch call                                                                                      |
+| Putting a GC/MS source URL on the molecule entry                        | Molecule sources = chemical property pages (PubChem, Good Scents). GC/MS study citations go on the material                        |
 | Retrying `pubchem`/`fetch-annotations` repeatedly after a block message | It's a temporary IP-level block, not congestion — retrying doesn't clear it faster and risks extending it. Stop and tell the user. |
