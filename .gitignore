@@ -22,5 +22,6 @@ yarn-error.log*
 # Local Claude settings / Python cache
 .claude/settings.local.json
 __pycache__/
-data/
+data/*
+!data/explorer.json
 PRD.md

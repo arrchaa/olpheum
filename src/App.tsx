@@ -1,27 +1,54 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { CompareView } from './explorer/CompareView';
+import { DetailView } from './explorer/DetailView';
+import { Sidebar } from './explorer/Sidebar';
+import { Empty } from './explorer/ui';
+import { lookup, type Kind } from './explorer/data';
 
-/**
- * Placeholder page. Its only job is to prove React, TypeScript and Tailwind
- * are wired up correctly — replace it with the real Olpheum site.
- */
+/** Reads "#materials/rose,jasmine" so a view can be bookmarked or shared. */
+function readHash(): { kind: Kind; selected: string[] } {
+  const [rawKind, rawIds = ''] = window.location.hash.slice(1).split('/');
+  const kind: Kind = rawKind === 'molecules' ? 'molecules' : 'materials';
+  const selected = rawIds.split(',').filter((id) => lookup(kind, id));
+  return { kind, selected };
+}
+
+/** Material explorer: pick one item for its detail, tick two or more to compare. */
 export default function App() {
-  const [count, setCount] = useState(0);
+  const [kind, setKind] = useState<Kind>(() => readHash().kind);
+  const [selected, setSelected] = useState<string[]>(() => readHash().selected);
+
+  useEffect(() => {
+    window.history.replaceState(null, '', `#${kind}/${selected.join(',')}`);
+  }, [kind, selected]);
+
+  const toggle = (id: string) =>
+    setSelected((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]));
+
+  const changeKind = (next: Kind) => {
+    setKind(next);
+    setSelected([]);
+  };
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-slate-950 p-8 text-slate-100">
-      <h1 className="text-5xl font-semibold tracking-tight">Olpheum</h1>
-
-      <p className="max-w-md text-center text-slate-400">
-        A perfume recommendation experience. This is a placeholder page — the scaffold works.
-      </p>
-
-      <button
-        type="button"
-        onClick={() => setCount((current) => current + 1)}
-        className="rounded-full bg-slate-100 px-5 py-2 font-medium text-slate-950 transition hover:bg-white"
-      >
-        Clicked {count} {count === 1 ? 'time' : 'times'}
-      </button>
-    </main>
+    <div className="flex h-full overflow-hidden">
+      <Sidebar
+        kind={kind}
+        onKind={changeKind}
+        selected={selected}
+        onToggle={toggle}
+        onSelectSingle={(id) => setSelected([id])}
+        onClear={() => setSelected([])}
+      />
+      <main className="h-full flex-1 overflow-hidden">
+        {selected.length === 0 && (
+          <Empty>Select a {kind === 'materials' ? 'material' : 'molecule'} to begin.</Empty>
+        )}
+        {selected.length === 1 && (
+          <DetailView kind={kind} id={selected[0]} selected={selected} onToggle={toggle} />
+        )}
+        {selected.length > 1 && <CompareView kind={kind} ids={selected} onToggle={toggle} />}
+      </main>
+    </div>
   );
 }
